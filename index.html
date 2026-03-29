@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id" oncontextmenu="return false" onselectstart="return false">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Secure Portal - Persona Research & Consulting</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --navy: #0b2340; --gold: #d4a017; --ivory: #f9f9f9; }
+        body { margin: 0; font-family: sans-serif; background: radial-gradient(circle, #1a3a5f 0%, #050505 100%); height: 100vh; display: flex; justify-content: center; align-items: center; color: white; overflow: hidden; -webkit-user-select: none; user-select: none; }
+        .login-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); padding: 40px; border-radius: 20px; border: 1px solid rgba(212, 160, 23, 0.3); width: 100%; max-width: 400px; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+        .brand-logo { font-size: 2.5rem; color: var(--gold); margin-bottom: 10px; }
+        input { width: 100%; padding: 15px 15px 15px 45px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: white; box-sizing: border-box; margin-bottom: 20px; }
+        .btn-login { width: 100%; padding: 15px; background: linear-gradient(45deg, var(--navy), #164273); border: 1px solid var(--gold); color: var(--gold); border-radius: 10px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .error-msg { color: #ff4d4d; display: none; font-weight: bold; margin-bottom: 15px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="brand-logo"><i class="fas fa-shield-halved"></i></div>
+        <h2 style="font-weight:300;">ASSESSMENT PORTAL</h2>
+        <p style="color:#888; font-size:0.8rem;">Persona Research & Consulting</p>
+
+        <div id="statusNotice" class="error-msg"></div>
+
+        <div id="loginForm">
+            <input type="text" id="user" placeholder="Username">
+            <input type="password" id="pass" placeholder="Password">
+            <button class="btn-login" onclick="validateAccess()">Login System</button>
+        </div>
+
+        <div style="margin-top:30px; font-size:0.7rem; color:#555;">
+            <b>PRC SECURITY PROTOCOL: 1-DEVICE LIMIT ACTIVE</b>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            u: "jihanjuls",
+            p: "jihanjuls375014",
+            exp: new Date("2026-04-29T23:59:59"), // Expired 1 bulan dari sekarang
+            target: "hurufadv1.html",
+            maxDevices: 2
+        };
+
+        function validateAccess() {
+            const userIn = document.getElementById('user').value;
+            const passIn = document.getElementById('pass').value;
+            const notice = document.getElementById('statusNotice');
+            const now = new Date();
+
+            // 1. Cek Expired Date
+            if (now > CONFIG.exp) {
+                notice.innerHTML = "<i class='fas fa-clock'></i> MASA AKSES TELAH BERAKHIR";
+                notice.style.display = "block";
+                return;
+            }
+
+            // 2. Validasi Kredensial
+            if (userIn === CONFIG.u && passIn === CONFIG.p) {
+                
+                // 3. Logika Device Limiter (LocalStorage)
+                let devices = JSON.parse(localStorage.getItem('prc_allowed_devices') || "[]");
+                let currentFingerprint = navigator.userAgent + window.screen.width; // Simple fingerprint
+
+                if (!devices.includes(currentFingerprint)) {
+                    if (devices.length >= CONFIG.maxDevices) {
+                        notice.innerHTML = "<i class='fas fa-ban'></i> LIMIT PERANGKAT TERCAPAI (MAKS. 2)";
+                        notice.style.display = "block";
+                        return;
+                    }
+                    devices.push(currentFingerprint);
+                    localStorage.setItem('prc_allowed_devices', JSON.stringify(devices));
+                }
+
+                window.location.replace(CONFIG.target);
+            } else {
+                alert("Username atau Password salah.");
+            }
+        }
+
+        // Anti-Inspect
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) return false;
+        };
+    </script>
+</body>
+</html>
